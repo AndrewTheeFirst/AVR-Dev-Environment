@@ -1,3 +1,4 @@
+#include "adxl345_register_map.h"
 #include "adxl345.h"
 #include "stdlib.h"
 #include "spi/avr_spi.h"
@@ -7,13 +8,7 @@
 #define WRITE 0             // Set to Read, Clear to Write
 #define MULTI_B (1 << 6)    // Set for Successive Read / Write 
 
-#define MEASURE     D3
-#define FULL_RES    D3
-#define SINGLE_TAP  D6
-#define DOUBLE_TAP  D5
-#define TAP_X       D2
-#define TAP_Y       D1
-#define TAP_Z       D0
+
 
 struct adxl345_context adxl345_ctx;
 
