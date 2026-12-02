@@ -51,10 +51,10 @@ enum spin_state{
 volatile enum spin_state spin = SPIN_STOPPED;
 
 void setup_timer(void){
-    TCCR0A  = (1 << WGM01); // CTC Mode
-    TCCR0B  = (1 << CS02);  // Clock Div = 256, Start Timer
-    TIMSK0  = (1 << TOIE0); // Enable Timer Overflow Interrupt
-    OCR0A   = 124;          // 16Mhz / (256 * (124 + 1)) -> 500Hz -> 2ms
+    TCCR0A  = (1 << WGM01);     // CTC Mode
+    OCR0A   = 124;              // 16Mhz / (256 * (124 + 1)) -> 500Hz -> 2ms
+    TIMSK0  = (1 << OCIE0A);    // Enable Compare Match A
+    TCCR0B  = (1 << CS02);      // Clock Div = 256, Start Timer
 }
 
 void setup_buttons(void){
@@ -81,7 +81,7 @@ void spin_coil(enum spin_state spin){
     current_coil_step = (current_coil_step + spin) & (NUM_STEPS - 1);
 }
 
-#define NUM_SPINS 20
+#define NUM_SPINS 200
 
 int main(void){
     setup_buttons();
@@ -96,6 +96,7 @@ int main(void){
                 spin_coil(spin);
                 _delay_ms(2);
             }
+            DISABLE_COILS; // Disable coils when idle
             spin = SPIN_STOPPED;
         }
 #elif PART_2
@@ -109,10 +110,8 @@ int main(void){
 ISR(PCINT1_vect){
     if (BUTTON1_PRESSED)        spin = SPIN_CLOCKWISE;
     else if (BUTTON2_PRESSED)   spin = SPIN_COUTNER_CLOCKWISE;
-#if !PART_1
     else if (BUTTON3_PRESSED)   spin = SPIN_STOPPED;
-#endif
-    else                        return;
+    return;
 }
 
 ISR(TIMER0_COMPA_vect){
